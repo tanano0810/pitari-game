@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#070914">
+<title>ピタリ。</title>
+<style>
+:root{--bg:#070914;--panel:#11172a;--cyan:#42f5e8;--pink:#ff4fd8;--yellow:#ffe66d;--muted:#9aa6c4;--white:#f4f7ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#172044 0%,var(--bg) 58%);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;display:flex;justify-content:center}
+.app{width:min(100%,480px);min-height:100vh;padding:26px 22px 30px;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+.logo{font-size:27px;font-weight:900;letter-spacing:.08em;text-shadow:0 0 18px #42f5e866}
+.tag{font-size:11px;color:var(--cyan);border:1px solid #42f5e866;border-radius:99px;padding:6px 10px;letter-spacing:.12em}
+main{flex:1;display:flex;flex-direction:column;justify-content:center}
+.eyebrow{color:var(--muted);font-size:12px;letter-spacing:.18em;text-align:center;text-transform:uppercase}
+h1{text-align:center;font-size:29px;margin:13px 0 8px;line-height:1.35}
+.sub{text-align:center;color:var(--muted);font-size:14px;line-height:1.8;margin:0 auto 28px;max-width:310px}
+.panel{background:linear-gradient(145deg,#151d36dd,#0d1224ee);border:1px solid #344064;border-radius:25px;padding:25px 20px;box-shadow:0 18px 55px #0007,inset 0 1px #ffffff0d}
+.target{font-size:58px;font-weight:800;text-align:center;letter-spacing:-.04em;color:var(--cyan);text-shadow:0 0 24px #42f5e855;font-variant-numeric:tabular-nums;margin:12px 0}
+.unit{text-align:center;color:var(--muted);font-size:12px;margin-top:-4px}
+.btn{width:100%;border:0;border-radius:17px;padding:19px 18px;font-size:18px;font-weight:800;letter-spacing:.08em;color:#071018;background:linear-gradient(100deg,var(--cyan),#7af9c8);box-shadow:0 8px 28px #42f5e833;cursor:pointer;touch-action:manipulation;margin-top:23px}
+.btn:active{transform:scale(.985)}.btn.pink{background:linear-gradient(100deg,var(--pink),#ff9cdb);box-shadow:0 8px 28px #ff4fd833}
+.btn.ghost{background:#202943;color:var(--white);box-shadow:none;border:1px solid #3a496d}
+.smallrow{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:18px}
+.stat{color:var(--white);font-weight:700;font-variant-numeric:tabular-nums}
+.hidden{display:none!important}
+.timerstate{height:145px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px}
+.pulse{width:74px;height:74px;border-radius:50%;border:2px solid var(--pink);box-shadow:0 0 18px #ff4fd855,inset 0 0 18px #ff4fd822;animation:pulse 1.3s infinite}
+@keyframes pulse{50%{transform:scale(1.12);box-shadow:0 0 35px #ff4fd899}}
+.resultnum{font-size:43px;font-weight:900;text-align:center;color:var(--yellow);font-variant-numeric:tabular-nums;margin:8px 0}
+.grade{text-align:center;font-size:18px;font-weight:900;letter-spacing:.15em;color:var(--cyan)}
+.rounds{display:flex;gap:7px;justify-content:center;margin:18px 0 5px}
+.dot{width:27px;height:5px;border-radius:5px;background:#35415f}.dot.done{background:var(--cyan);box-shadow:0 0 9px #42f5e888}
+.statsgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.statbox{background:#0b1020;border:1px solid #273351;border-radius:15px;padding:13px;text-align:center}
+.statbox small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+.statbox strong{font-size:20px;font-variant-numeric:tabular-nums}
+footer{text-align:center;color:#687493;font-size:10px;line-height:1.7;padding-top:24px}
+.notice{font-size:11px;color:#8490ad;text-align:center;margin-top:15px}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">ピタリ。</div><div class="tag">TIME CHALLENGE</div></header>
+<main>
+<section id="home">
+<div class="eyebrow">CAN YOU FEEL THE TIME?</div>
+<h1>時間を、感じろ。</h1>
+<p class="sub">時計を見ずに、指定された時間をピタリと当てよう。<br>シンプルだけど、意外と難しい。</p>
+<div class="panel">
+<div class="eyebrow">YOUR BEST</div>
+<div class="target" id="homeBest">--</div>
+<div class="unit">ベストスコア</div>
+<button class="btn" id="playBtn">PLAY</button>
+<div class="smallrow"><span>全5ラウンド</span><span>自己ベストを更新しよう</span></div>
+</div>
+</section>
+<section id="game" class="hidden">
+<div class="eyebrow" id="roundLabel">ROUND 1 / 5</div>
+<div class="rounds" id="roundDots"></div>
+<h1 id="gameTitle">目標時間</h1>
+<p class="sub" id="gameSub">この時間を体感で当ててください。</p>
+<div class="panel">
+<div id="readyArea">
+<div class="target" id="targetTime">3.00</div><div class="unit">秒</div>
+<button class="btn" id="startBtn">START</button>
+</div>
+<div id="runningArea" class="hidden">
+<div class="timerstate"><div class="pulse"></div><div class="eyebrow">TIME IS RUNNING</div></div>
+<button class="btn pink" id="stopBtn">STOP</button>
+</div>
+</div>
+<div class="smallrow"><span>連続成功 <b class="stat" id="combo">0</b></span><span>今回の得点 <b class="stat" id="total">0</b></span></div>
+</section>
+<section id="result" class="hidden">
+<div class="eyebrow" id="resultRound">ROUND 1 RESULT</div>
+<h1 id="resultTitle">いい感覚！</h1>
+<div class="panel">
+<div class="eyebrow">TIME DIFFERENCE</div>
+<div class="resultnum" id="difference">0.00秒</div>
+<div class="grade" id="grade">PERFECT</div>
+<div class="statsgrid">
+<div class="statbox"><small>目標時間</small><strong id="resultTarget">3.00秒</strong></div>
+<div class="statbox"><small>あなたの記録</small><strong id="resultActual">3.00秒</strong></div>
+</div>
+<button class="btn" id="nextBtn">NEXT</button>
+</div>
+<p class="notice">誤差が小さいほど高得点！</p>
+</section>
+<section id="summary" class="hidden">
+<div class="eyebrow">SESSION COMPLETE</div>
+<h1>チャレンジ終了！</h1>
+<p class="sub">5回の合計スコア</p>
+<div class="panel">
+<div class="target" id="finalScore">0</div><div class="unit">POINTS</div>
+<div class="statsgrid">
+<div class="statbox"><small>平均誤差</small><strong id="avgError">0.00秒</strong></div>
+<div class="statbox"><small>ベストスコア</small><strong id="finalBest">0</strong></div>
+</div>
+<button class="btn" id="againBtn">もう一度挑戦</button>
+<button class="btn ghost" id="homeBtn">ホームへ</button>
+</div>
+</section>
+</main>
+<footer>ピタリ。 · 試作品 v0.1<br>この試作品は広告・通信を使用しません。記録はこのブラウザ内に保存されます。</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const screens=["home","game","result","summary"];
+let round=0,target=3,startedAt=0,combo=0,total=0,errors=[],scores=[],actual=0;
+let best=Number(localStorage.getItem("pitariBest")||0);
+function show(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));}
+function fmt(n){return n.toFixed(2);}
+function updateHome(){$("homeBest").textContent=best?best+" pt":"--";}
+function dots(){$("roundDots").innerHTML=Array.from({length:5},(_,i)=>`<i class="dot ${i<round?"done":""}"></i>`).join("");}
+function newGame(){round=0;combo=0;total=0;errors=[];scores=[];show("game");prepareRound();}
+function prepareRound(){
+ target=[3,4,5,6,8][round]; // 徐々に長くなる
+ $("roundLabel").textContent=`ROUND ${round+1} / 5`;dots();
+ $("gameTitle").textContent="目標時間";$("gameSub").textContent="この時間を体感で当ててください。";
+ $("targetTime").textContent=fmt(target);$("readyArea").classList.remove("hidden");$("runningArea").classList.add("hidden");
+ $("combo").textContent=combo;$("total").textContent=total;
+}
+function start(){startedAt=performance.now();$("readyArea").classList.add("hidden");$("runningArea").classList.remove("hidden");$("gameTitle").textContent="いまだ！";$("gameSub").textContent="目標時間だと思ったら STOP";}
+function stop(){
+ actual=(performance.now()-startedAt)/1000;
+ const error=Math.abs(actual-target);errors.push(error);
+ let grade,points;
+ if(error<=.03){grade="PERFECT";points=1000;combo++;}
+ else if(error<=.10){grade="EXCELLENT";points=800;combo++;}
+ else if(error<=.30){grade="GREAT";points=600;combo=0;}
+ else if(error<=.70){grade="GOOD";points=350;combo=0;}
+ else{grade="MISS";points=Math.max(0,Math.round(200-error*40));combo=0;}
+ points+=Math.min(combo*25,200);scores.push(points);total+=points;
+ $("resultRound").textContent=`ROUND ${round+1} RESULT`;
+ $("resultTitle").textContent=grade==="PERFECT"?"完璧！":grade==="MISS"?"もう一度！":"いい感覚！";
+ $("difference").textContent=fmt(error)+"秒";$("grade").textContent=grade;
+ $("resultTarget").textContent=fmt(target)+"秒";$("resultActual").textContent=fmt(actual)+"秒";
+ $("nextBtn").textContent=round===4?"結果を見る":"NEXT";show("result");
+}
+function next(){round++;if(round<5){show("game");prepareRound();}else finish();}
+function finish(){
+ const avg=errors.reduce((a,b)=>a+b,0)/errors.length;
+ if(total>best){best=total;localStorage.setItem("pitariBest",String(best));}
+ $("finalScore").textContent=total;$("avgError").textContent=fmt(avg)+"秒";$("finalBest").textContent=best;
+ updateHome();show("summary");
+}
+$("playBtn").onclick=newGame;$("startBtn").onclick=start;$("stopBtn").onclick=stop;$("nextBtn").onclick=next;
+$("againBtn").onclick=newGame;$("homeBtn").onclick=()=>{updateHome();show("home");};
+updateHome();
+</script>
+</body></html>
